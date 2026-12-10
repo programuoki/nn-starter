@@ -1,0 +1,20 @@
+# Python's virtual environment and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Datasets and trained models are big: keep them out of git
+data/
+*.pt
+*.pth
+
+# Notebooks' own state
+.ipynb_checkpoints/
+
+# Editors
+.idea/
+.vscode/
+.DS_Store

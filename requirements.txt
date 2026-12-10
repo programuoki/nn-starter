@@ -1,0 +1,15 @@
+# Neuroniniai tinklai ir giluminis mokymas: the course's packages, pinned so
+# every lesson prints the same numbers on every computer and in CI.
+# Python 3.10–3.13 (3.12 recommended).
+#
+#   python -m pip install -r requirements.txt
+#
+# On Windows and macOS this installs the CPU build of PyTorch (about 200 MB),
+# which is all the course needs. In Google Colab don't install anything:
+# PyTorch is already there (the notebooks print its version).
+torch==2.9.1
+torchvision==0.24.1
+numpy==2.3.4
+pillow==12.0.0
+pytest==8.4.2
+ruff==0.14.0

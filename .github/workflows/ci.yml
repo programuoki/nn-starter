@@ -1,0 +1,82 @@
+# After every push: ruff (red when it reports a problem), all tests (log
+# only) and the points of every practical task and project checkpoint. The
+# run's Summary (the top of this run's page) has the table.
+# A practical task is handed in with a git tag (pu01 ... pu09), a project
+# checkpoint with p1 ... p3: the run for the tag is green only when that
+# task's (or checkpoint's) tests all pass.
+# Everything runs on the CPU and downloads no dataset: the tests use tiny
+# tensors made in the test itself.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # The CPU build of PyTorch (Linux's default one carries GPU libraries
+      # of several GB that CI can't use).
+      - name: Install the packages (requirements.txt)
+        run: python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+      # Every check runs even when one before it fails; the "Result" step
+      # at the end turns the run red.
+      - name: ruff check
+        id: ruff
+        continue-on-error: true
+        shell: bash
+        run: ruff check --output-format=concise . 2>&1 | tee "$RUNNER_TEMP/ruff.log"
+
+      # Tasks you haven't done yet fail their tests, which is normal, so
+      # this step doesn't turn red. Which test failed and why is in the log.
+      - name: Tests (pytest)
+        shell: bash
+        run: |
+          if ! python -m pytest -p no:cacheprovider; then
+            echo
+            echo "Some tests don't pass yet - normal while not all tasks are done. The points are in the \"Points\" step."
+          fi
+
+      # Points for each task: a table in the run's Summary, e.g.
+      # "PU 1 (A neuron by hand): 10/10 ✓". For a hand-in tag it also says
+      # whether that task or checkpoint is handed in.
+      - name: Points
+        id: points
+        shell: bash
+        env:
+          RUFF: ${{ steps.ruff.outcome }}
+          LOGS: ${{ runner.temp }}
+        run: bash .github/points.sh
+
+      # Red when ruff reports a problem, or when this run is for a hand-in
+      # tag and not all of its tests pass. Tasks you haven't done yet don't
+      # turn CI red: see the points.
+      - name: Result
+        if: steps.ruff.outcome == 'failure' || steps.points.outputs.tag == 'failed'
+        env:
+          RUFF: ${{ steps.ruff.outcome }}
+          TAG: ${{ steps.points.outputs.tag }}
+        run: |
+          if [ "$RUFF" = "failure" ]; then
+            echo "::error::ruff reported a problem: open the ruff check step (ruff check --fix . fixes many of them)."
+          fi
+          if [ "$TAG" = "failed" ]; then
+            echo "::error::$GITHUB_REF_NAME is not handed in: not all of its tests pass (the Summary says which). Fix it, push, then move the tag: git tag -f $GITHUB_REF_NAME and git push -f origin $GITHUB_REF_NAME"
+          fi
+          exit 1

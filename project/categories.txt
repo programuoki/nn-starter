@@ -1,0 +1,7 @@
+# Your image classifier's categories: 3 to 5, one per line.
+# Lines starting with # are ignored. Pick categories that look clearly
+# different, e.g.:
+#   cat
+#   dog
+#   rabbit
+# Tavo vaizdų klasifikatoriaus kategorijos: 3–5, po vieną eilutėje.

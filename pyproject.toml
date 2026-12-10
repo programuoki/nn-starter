@@ -1,0 +1,22 @@
+# Settings for ruff (the code checker) and pytest (the tests). CI uses the
+# same ones, so `ruff check .` and `python -m pytest` on your computer say
+# what CI will say.
+[project]
+name = "nn-course"
+version = "1.0.0"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes (unused imports, undefined names), import order
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+# Every task has its own tests/ folder: importlib mode lets them share names.
+addopts = "-q --import-mode=importlib"
+pythonpath = ["."]
+norecursedirs = [".venv", "venv", "data", "notebooks", ".git"]
