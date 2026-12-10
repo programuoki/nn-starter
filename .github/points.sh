@@ -54,12 +54,13 @@ tag_ok=0
 
 # run_tests PATH...: pytest on the paths; sets out (its output) and code.
 run_tests() {
-  out="$(timeout 900 "$python" -m pytest -q -p no:cacheprovider "$@" 2>&1)"
+  out="$(timeout 900 "$python" -m pytest -p no:cacheprovider "$@" 2>&1)"
   code=$?
 }
 
-# count WORD: the number before WORD in pytest's summary line ("3 failed, 7 passed in
-# 0.05s"), the last line that has one (warnings may follow it).
+# count WORD: the number before WORD in pytest's summary line ("3 failed, 7 passed
+# in 0.05s"), the last line that has one. pyproject.toml's addopts already give
+# -q; a second -q (-qq) would drop that line, so run_tests passes none.
 count() {
   local n
   n=$(grep -E "[0-9]+ (passed|failed|error|errors|skipped)( |,|$)" <<<"$out" | tail -n 1 |
